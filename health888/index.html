@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三高 888 管理後台</title>
+<meta name="claude:search" content="三高 888 防治的雙軌管理後台：社區軌連結健康站分層追蹤後台，醫院軌依 ASCVD 風險分為低中組、高風險組、非常高與極高組。使用者可檢視找得出、要介入、有改善三項比率與 95% 信賴區間，處理收案、介入、複測與改善判定的工作清單，並匯入 HIS 匯出檔。外觀為白底、深藍標題列與分頁的醫療個案管理系統，類似慢性病個管後台或品質指標儀表板。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e141b);--ink:light-dark(#15212c,#e4ebf2);--mut:light-dark(#566676,#97a6b5);
+--line:light-dark(#dde4ea,#263340);--soft:light-dark(#f2f5f8,#151e28);--top:light-dark(#123b5c,#0a2133);
+--acc:light-dark(#1240e0,#86a2ff);--red:light-dark(#c62828,#ff7b72);--org:light-dark(#d9680a,#ffa657);
+--yel:light-dark(#b58900,#e3b341);--grn:light-dark(#22804f,#56d364);
+--com:light-dark(#0e8a86,#4fd1c5);--low:light-dark(#2f6fde,#79a8ff);--high:light-dark(#d9730b,#ffb366);--vhigh:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+a{color:var(--acc)}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+button.pri{background:var(--top);color:#fff;border-color:var(--top)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,tr:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+header{background:var(--top);color:#fff;padding:18px max(4vw,16px) 0}
+.hrow{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
+.sub{opacity:.8;font-size:14px;margin-top:6px}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.ctl select{background:#ffffff14;color:#fff;border-color:#ffffff40}
+.ctl option{color:#15212c}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:14px auto 0}
+nav a{flex:none;color:#fff;opacity:.75;text-decoration:none;padding:12px 14px;border-bottom:3px solid transparent;font-size:15px;white-space:nowrap}
+nav a.on{opacity:1;border-color:#fff;font-weight:700}
+nav a .n{display:inline-block;background:var(--red);color:#fff;border-radius:10px;padding:0 7px;font-size:13px;margin-left:4px}
+main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 64px}
+.note{font-size:13px;color:var(--mut)}
+h2{font-size:24px;line-height:1.2;margin:32px 0 12px}
+h3{font-size:18px;margin:0 0 8px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding:24px 0 8px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:clamp(64px,11vw,128px);font-weight:800;line-height:.95;letter-spacing:-.03em}
+.big small{font-size:.32em;font-weight:600;color:var(--mut);letter-spacing:0;margin-left:8px}
+.axis{position:relative;height:28px;margin:16px 0 4px;background:var(--soft);border-radius:6px}
+.axis i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:6px}
+.axis b{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink)}
+.axis span{position:absolute;top:34px;font-size:13px;transform:translateX(-50%);color:var(--mut);white-space:nowrap}
+.contrib{display:grid;gap:12px}
+.crow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 9.5em;gap:10px;align-items:center;font-size:14px}
+.crow .t{height:14px;background:var(--soft);border-radius:4px;position:relative;overflow:hidden}
+.crow .t i{position:absolute;inset:0 auto 0 0}
+.crow .v{text-align:right;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.card h3 a{color:inherit;text-decoration:none}
+.m{display:grid;grid-template-columns:3.6em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:14px;margin-top:10px}
+.mb{position:relative;height:10px;background:var(--soft);border-radius:3px}
+.mb i{position:absolute;inset:0 auto 0 0;border-radius:3px}
+.mb b,.bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.6}
+.pc{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:16px 0}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:16px}
+.kl{font-weight:700}
+.kv{font-size:44px;font-weight:800;line-height:1.1;margin:6px 0;font-variant-numeric:tabular-nums}
+.kv.ok{color:var(--grn)}
+.bar{position:relative;height:10px;background:var(--soft);border-radius:3px;margin:6px 0}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:3px}
+.kn{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.kd{font-size:14px;font-weight:600;margin-top:2px}
+.def{font-size:13px;color:var(--mut);margin:8px 0 0;border-top:1px dashed var(--line);padding-top:8px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 24px;font-size:14px;background:var(--soft);border-radius:12px;padding:14px 16px}
+.meta b{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .c{opacity:.7;margin-left:4px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tools input{flex:1 1 220px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mut);background:var(--soft);padding:10px 8px;white-space:nowrap}
+td{border-top:1px solid var(--line);padding:10px 8px;vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--soft)}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:10px;border:1px solid currentColor;white-space:nowrap;margin:1px 2px 1px 0}
+.s-red{color:var(--red)}.s-org{color:var(--org)}.s-yel{color:var(--yel)}.s-grn{color:var(--grn)}.s-mut{color:var(--mut)}.s-acc{color:var(--acc)}
+.ivs span{display:inline-block;width:26px;height:26px;line-height:24px;text-align:center;border-radius:50%;border:1px solid var(--line);font-size:13px;margin-right:3px;color:var(--mut)}
+.ivs span.d{background:var(--grn);border-color:var(--grn);color:#fff}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;margin:8px 0 0}
+.flow span{background:var(--soft);border-radius:8px;padding:6px 10px}
+#drawer{position:fixed;inset:0 0 0 auto;width:min(560px,100%);background:var(--bg);border-left:1px solid var(--line);box-shadow:-12px 0 32px #0003;transform:translateX(105%);transition:transform .2s;overflow-y:auto;z-index:20;padding:20px}
+#drawer.open{transform:none}
+#drawer:not(.open){visibility:hidden;transition:transform .2s,visibility 0s .2s}
+#veil{position:fixed;inset:0;background:#0005;display:none;z-index:19}
+#veil.open{display:block}
+.dh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.dsec{margin-top:20px}
+.dsec h4{margin:0 0 8px;font-size:15px}
+.ivrow{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+.verdict{border-radius:10px;padding:12px 14px;font-size:14px;background:var(--soft)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.form label{font-size:13px;color:var(--mut);display:grid;gap:2px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:none;align-items:center;gap:12px;z-index:30;font-size:14px;max-width:calc(100% - 32px)}
+#toast button{min-height:36px;color:var(--ink);background:var(--bg)}
+.ok{color:var(--grn)}.ng{color:var(--red)}
+.todo li{margin:6px 0}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:16px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){#drawer{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack tbody tr{border-top:1px solid var(--line)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div>
+      <h1>三高 888 管理後台</h1>
+      <div class="sub">彰化基督教醫院 · 社區軌＋醫院軌 · 範疇四目標三・指標 3-1</div>
+    </div>
+    <div class="ctl">
+      <label for="period">觀察期</label>
+      <select id="period"><option value="all">累計</option><option value="2026">2026（115 年）識別</option><option value="2025">2025（114 年）識別</option></select>
+      <span id="asof"></span>
+    </div>
+  </div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<div id="veil"></div>
+<aside id="drawer" aria-label="個案明細"></aside>
+<div id="toast"><span id="tmsg"></span><button id="undo" type="button">復原</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();
+const TODAY=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+const dn=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+const nd=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
+const AS=dn(TODAY);
+const show=s=>s?s.replace(/-/g,'/'):'—';
+const pct=x=>(x*100).toFixed(1)+'%';
+const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')&&!isNaN(dn(s));
+const COMMUNITY_URL='https://www3.cch.org.tw/health-tracking/';
+
+/* ---------- 族群設定（依規劃書第二、四節） ---------- */
+const G={
+  low:{name:'低中組',color:'var(--low)',plan:'國健署代謝症候群防治計畫',site:'門診',
+    who:'20–69 歲，代謝症候群五項符合任三項，或 HbA1c 5.7–6.4%；排除已確診糖尿病、透析',
+    src:'院內 HIS 檢驗與診斷資料，由代謝症候群防治計畫管理系統匯出',
+    find:'依計畫收案條件篩選',
+    iv:[['doc','醫','醫師生活型態諮詢'],['edu','衛','衛教師生活型態諮詢']],
+    dFound:'分母：HIS 檢驗符合代謝症候群防治計畫收案條件者；分子：其中已收入本院代謝症候群防治計畫者',
+    dIv:'分母：已收案者；分子：收案後完成醫師與衛教師生活型態諮詢者',
+    dImp:'分母：收案滿 12 個月者；分子：收案時未達標的三高項目中，至少 1 項於 12 個月內最後一次檢驗達本組控制目標者',
+    fu:'收案 ≥10 週後追蹤，之後間隔 ≥10 週、每年至多 3 次；收案時未達標項目於追蹤期間至少複驗 1 次；追蹤 3 次後再隔 ≥10 週年度評估（腰圍、BMI、血壓、空腹血糖、TG、HDL、LDL；糖尿病前期加驗 HbA1c）'},
+  high:{name:'高風險組',color:'var(--high)',plan:'健保糖尿病及初期慢性腎臟病照護整合方案（P4P-DM/CKD/DKD）',site:'門診',
+    who:'糖尿病（E08–E13，90 天內同院就診 ≥2 次）及初期慢性腎臟病第 1–3a 期，含兩病共管（DKD）；排除透析、末期疾病、懷孕',
+    src:'院內 HIS 檢驗與診斷資料，由糖尿病及初期慢性腎臟病照護整合方案管理系統匯出',
+    find:'依糖尿病、慢性腎臟病診斷碼，及降血糖藥、eGFR／UACR 篩選',
+    iv:[['doc','醫','醫師諮詢（含用藥評估）'],['edu','衛','衛教師衛教諮詢']],
+    dFound:'分母：HIS 有糖尿病或初期慢性腎臟病（第 1–3a 期）診斷者；分子：其中已收入本院照護整合方案者',
+    dIv:'分母：已收案者；分子：收案後完成醫師諮詢（含用藥評估）與衛教師衛教諮詢者',
+    dImp:'分母：收案滿 12 個月者；分子：收案時未達標的三高項目中，至少 1 項於 12 個月內最後一次檢驗達本組控制目標者',
+    fu:'糖尿病：收案 ≥7 週後首次追蹤，之後間隔 ≥10 週、每年至多 3 次，追蹤 ≥3 次後年度評估；HbA1c 於治療調整或未達標者每季、穩定者每年至少 2 次。初期慢性腎臟病：每 6 個月驗 UACR 或 UPCR、肌酸酐、LDL-C'},
+  vhigh:{name:'非常高與極高組',color:'var(--vhigh)',plan:'全民健保高血脂醫療給付改善方案',site:'本院住院及出院後門診（心臟科、神經內科等）',
+    who:'18 歲以上新發生急性住院事件之出院病人，確診 ASCVD 且風險分級為非常高或極高（如急性心肌梗塞、急性缺血性中風）；本院回診才列入收案',
+    src:'院內 HIS 檢驗與診斷資料，由高血脂個案管理系統匯出（急性心肌梗塞自動匯入；缺血性中風以收案碼匯入）',
+    find:'依 ASCVD 診斷碼與 VPN 風險分級勾選',
+    iv:[['statin','藥','statin 或合併 ezetimibe 處方'],['cm','個','個管師生活型態評估及衛教']],
+    dFound:'分母：住院評估符合 ASCVD 非常高或極高風險之急性心肌梗塞、急性缺血性中風出院病人；分子：其中已收入本院高血脂醫療給付改善方案者',
+    dIv:'分母：已收案者；分子：收案後完成醫師處方（statin 或合併 ezetimibe）與個管師生活型態評估及衛教者',
+    dImp:'分母：收案滿 12 個月或已結案者（連續 2 次達標提前結案者仍列入）；分子：收案後 12 個月內最後一次 LDL-C 達本組控制目標者；收案後無任何 LDL-C 者計為未改善',
+    fu:'收案後第 6–8 週驗 LDL-C；達標者至少每 6 個月追蹤，未達標者調整治療後 1–3 個月內複驗；檢驗可採追蹤日前 30 天內結果；連續 2 次達標或滿 1 年結案'}
+};
+const HOSP=['low','high','vhigh'];
+const IV_SLA=14; // 收案後幾天內未完成介入列為待辦
+
+/* ---------- 控制目標 ---------- */
+function targets(c){
+  const T={bp:{label:'血壓 <130/80',ok:l=>l.sbp==null||l.dbp==null?null:(l.sbp<130&&l.dbp<80)}};
+  let ldlT=100;
+  if(c.g==='low'){
+    T.glu={label:'空腹血糖 <100 或 HbA1c <5.7%',ok:l=>{const a=l.fpg==null?null:l.fpg<100,b=l.a1c==null?null:l.a1c<5.7;return a==null&&b==null?null:(a===true||b===true)}};
+    ldlT=c.risk==='mid'?115:130;
+  }else if(c.g==='high'){
+    if(c.sub!=='CKD'){const a=c.age>=80?8:7;T.glu={label:'HbA1c <'+a+'.0%',ok:l=>l.a1c==null?null:l.a1c<a}}
+  }else{
+    if(c.dm)T.glu={label:'HbA1c <7.0%',ok:l=>l.a1c==null?null:l.a1c<7};
+    ldlT=c.tier==='極高'?55:70;
+  }
+  T.ldl={label:'LDL-C <'+ldlT,ok:l=>l.ldl==null?null:l.ldl<ldlT};
+  return T;
+}
+const KN={bp:'血壓',glu:'血糖',ldl:'血脂'};
+
+/* ---------- 示範資料產生 ---------- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const SUR='陳林黃張李王吳劉蔡楊許鄭謝郭洪曾邱廖賴周徐蘇葉莊呂江何蕭羅高'.split('');
+const GIV='明玲芬宏君豪婷國英雄華翰珊宇哲蓉安德惠源琪昌賢淑'.split('');
+function sample(){
+  const R=rng(888),r=(a,b)=>a+R()*(b-a),ri=(a,b)=>Math.floor(r(a,b+1)),p=x=>R()<x,pick=a=>a[Math.floor(R()*a.length)];
+  const out=[];let seq=0;
+  const base=(g,idn,age)=>({id:g+'-'+(++seq),chart:String(ri(10000000,39999999)),name:pick(SUR)+'○'+pick(GIV),sex:p(.5)?'男':'女',age,g,idDate:nd(idn),enroll:null,iv:{},labs:[],closed:null,app:0});
+  const ivd=(c,k,prob,from,span)=>{if(p(prob)){const d=from+ri(0,span);if(d<=AS)c.iv[k]=nd(d)}};
+  // 低中組
+  for(let i=0;i<148;i++){
+    const idn=AS-ri(3,560),c=base('low',idn,ri(22,69));c.risk=p(.6)?'low':'mid';
+    let L={sbp:ri(118,158),dbp:ri(72,98),fpg:ri(92,125),a1c:+r(5.5,6.4).toFixed(1),ldl:ri(100,185),tg:ri(110,260),hdl:ri(34,58),waist:ri(80,104)};
+    c.labs.push({date:c.idDate,...L});
+    if(p(.8)){const en=Math.min(AS,idn+ri(0,21));c.enroll=nd(en);c.app=p(.6)?ri(1,28):0;
+      ivd(c,'doc',.9,en,10);ivd(c,'edu',.8,en,40);
+      const resp=p(.6);let t=en+ri(70,84);
+      while(t<=AS&&!p(.05)){L={...L,sbp:L.sbp-ri(resp?0:-4,resp?10:4),dbp:L.dbp-ri(resp?0:-3,resp?6:3),fpg:L.fpg-ri(resp?0:-4,resp?8:4),a1c:+(L.a1c-r(resp?0:-.1,resp?.25:.1)).toFixed(1),ldl:L.ldl-ri(resp?0:-6,resp?18:6)};
+        c.labs.push({date:nd(t),...L});t+=ri(70,95)}
+    }
+    out.push(c);
+  }
+  // 高風險組
+  for(let i=0;i<212;i++){
+    const idn=AS-ri(3,560),c=base('high',idn,ri(36,88));const u=R();c.sub=u<.6?'DM':u<.75?'CKD':'DKD';
+    if(c.sub!=='DM')c.stage=pick(['1','2','3a']);
+    let L={sbp:ri(118,162),dbp:ri(70,96),a1c:c.sub==='CKD'?null:+r(6.4,10.2).toFixed(1),ldl:ri(70,165),egfr:c.sub==='DM'?ri(70,110):ri(46,95),uacr:c.sub==='DM'?ri(5,28):ri(30,480)};
+    c.labs.push({date:c.idDate,...L});
+    if(p(.78)){const en=Math.min(AS,idn+ri(0,30));c.enroll=nd(en);c.app=p(.55)?ri(1,30):0;
+      ivd(c,'doc',.92,en,7);ivd(c,'edu',.76,en,45);
+      const resp=p(.55);let t=en+ri(c.sub==='CKD'?175:49,c.sub==='CKD'?195:63);
+      while(t<=AS&&!p(.05)){L={...L,sbp:L.sbp-ri(resp?0:-5,resp?9:4),dbp:L.dbp-ri(resp?0:-3,resp?5:3),a1c:L.a1c==null?null:+(L.a1c-r(resp?0:-.3,resp?.7:.2)).toFixed(1),ldl:L.ldl-ri(resp?0:-6,resp?16:6),uacr:Math.max(5,L.uacr-ri(-20,40))};
+        c.labs.push({date:nd(t),...L});t+=c.sub==='CKD'?ri(175,195):ri(70,100)}
+    }
+    out.push(c);
+  }
+  // 非常高與極高組
+  for(let i=0;i<96;i++){
+    const idn=AS-ri(10,520),c=base('vhigh',idn,ri(42,86));c.event=p(.6)?'急性心肌梗塞':'急性缺血性中風';c.tier=p(.45)?'極高':'非常高';c.dm=p(.35);
+    let L={sbp:ri(112,158),dbp:ri(66,92),ldl:ri(88,190),a1c:c.dm?+r(6.5,9.5).toFixed(1):null};
+    c.labs.push({date:c.idDate,...L});
+    if(p(.8)&&idn+7<=AS){const en=Math.min(AS,idn+ri(7,30));c.enroll=nd(en);c.app=p(.7)?ri(1,30):0;
+      ivd(c,'statin',.93,en-ri(0,5),3);ivd(c,'cm',.8,en,30);
+      const f=c.iv.statin?(p(.65)?r(.38,.55):r(.6,.85)):r(.9,1.05);let t=en+ri(42,60),k=0;
+      while(t<=AS&&t<=en+365&&!p(.05)){k++;L={...L,ldl:Math.round(L.ldl*(k===1?f:r(.85,1.02))),sbp:L.sbp-ri(-3,6),dbp:L.dbp-ri(-2,4),a1c:L.a1c==null?null:+(L.a1c-r(-.2,.4)).toFixed(1)};
+        c.labs.push({date:nd(t),...L});t+=L.ldl<(c.tier==='極高'?55:70)?ri(170,190):ri(40,90)}
+    }
+    out.push(c);
+  }
+  return out;
+}
+
+/* ---------- 狀態保存 ---------- */
+const KEY='h888.v1';
+let S={ov:{},com:{found:[1268,1640],iv:[412,538],imp:[96,171]},period:'all',filter:{},q:''};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S={...S,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({ov:S.ov,com:S.com,period:S.period}))}catch(e){}};
+let BASE=sample(),IMPORTED=false,D=[];
+function build(){D=BASE.map(b=>{const c=structuredClone(b),o=S.ov[c.id];if(o){if('enroll' in o)c.enroll=o.enroll;Object.assign(c.iv,o.iv||{});for(const k in o.ivx||{})delete c.iv[k];c.labs=c.labs.concat(o.labs||[]).sort((a,b)=>a.date<b.date?-1:1);if('closed' in o)c.closed=o.closed}c.E=ev(c);return c})}
+
+/* ---------- 規則引擎 ---------- */
+function ev(c){
+  const T=targets(c),r={T,tasks:[]};
+  if(!c.enroll){r.status=c.g==='vhigh'?'待回診收案':'待收案';r.tasks.push({type:r.status,due:dn(c.idDate)+30,what:'符合收案條件，尚未收案'});return r}
+  const e=dn(c.enroll),end=e+365;
+  const pre=c.labs.filter(l=>dn(l.date)<=e),post=c.labs.filter(l=>dn(l.date)>e);
+  r.base=pre.at(-1)||null;
+  r.unmet=r.base?Object.keys(T).filter(k=>T[k].ok(r.base)===false):[];
+  r.ivDone=G[c.g].iv.every(([k])=>c.iv[k]);
+  r.full=AS>=end;
+  const win=post.filter(l=>dn(l.date)<=end);
+  if(c.g==='vhigh'){
+    const L=post.filter(l=>l.ldl!=null);
+    for(let i=1;i<L.length&&!r.close;i++)if(T.ldl.ok(L[i])&&T.ldl.ok(L[i-1])&&dn(L[i].date)<=end)r.close={date:L[i].date,why:'連續 2 次 LDL-C 達標'};
+    if(!r.close&&c.closed)r.close=c.closed;
+    if(!r.close&&r.full)r.close={date:nd(end),why:'收案滿 1 年'};
+    r.inDen=!!r.close||r.full;
+    const W=L.filter(l=>dn(l.date)<=end),last=W.at(-1);
+    r.imp=last?T.ldl.ok(last):false;
+    r.why=last?`12 個月內最後一次 LDL-C ${last.ldl}（${show(last.date)}），目標 ${T.ldl.label.replace('LDL-C ','')}`:'收案後無任何 LDL-C 檢驗，計為未改善';
+    if(!r.close){const ll=L.at(-1);
+      r.next=!ll?{due:e+56,what:'LDL-C 首次複驗（收案後第 6–8 週）'}:T.ldl.ok(ll)?{due:dn(ll.date)+182,what:'LDL-C 已達標，6 個月內追蹤'}:{due:dn(ll.date)+90,what:'LDL-C 未達標，調整治療後 1–3 個月內複驗'};}
+  }else{
+    r.inDen=r.full&&r.unmet.length>0;
+    const hit=r.unmet.filter(k=>{const ls=win.filter(l=>T[k].ok(l)!==null);return ls.length&&T[k].ok(ls.at(-1))});
+    r.imp=hit.length>0;
+    r.why=!r.unmet.length?'收案時三高皆達標，不列入有改善分母':hit.length?`收案時未達標：${r.unmet.map(k=>KN[k]).join('、')}；12 個月內最後一次檢驗達標：${hit.map(k=>KN[k]).join('、')}`:`收案時未達標：${r.unmet.map(k=>KN[k]).join('、')}；12 個月內最後一次檢驗皆未達標或無複驗`;
+    if(c.closed)r.close=c.closed;
+    const n=post.length,last=post.at(-1);
+    if(!r.close){
+      if(c.g==='high'&&c.sub==='CKD'){const u=post.filter(l=>l.uacr!=null).at(-1);r.next={due:(u?dn(u.date):e)+182,what:'每 6 個月：UACR／UPCR、肌酸酐、LDL-C'}}
+      else{const first=c.g==='high'?49:70;
+        r.next=n===0?{due:e+first,what:c.g==='high'?'首次追蹤（收案 ≥7 週）':'第 1 次追蹤（收案 ≥10 週）'}:n<3?{due:dn(last.date)+70,what:`第 ${n+1} 次追蹤（間隔 ≥10 週）`}:{due:dn(last.date)+70,what:'年度評估'};
+        if(c.g==='high'&&c.sub==='DKD'){const u=post.filter(l=>l.uacr!=null).at(-1),ud=(u?dn(u.date):e)+182;if(ud<r.next.due)r.next={due:ud,what:'每 6 個月：UACR／UPCR、肌酸酐、LDL-C'}}
+      }
+    }
+  }
+  if(r.close)r.status='已結案';
+  else if(!r.ivDone){r.status='待介入';const miss=G[c.g].iv.filter(([k])=>!c.iv[k]).map(x=>x[2]);r.tasks.push({type:'待介入',due:e+IV_SLA,what:'未完成：'+miss.join('、')})}
+  else r.status='追蹤中';
+  if(r.next){const d=r.next.due-AS;r.nextState=d<0?'逾期':d<=14?'即將到期':'';r.tasks.push({type:d<0?'追蹤逾期':'追蹤到期',due:r.next.due,what:r.next.what})}
+  return r;
+}
+
+/* ---------- 指標計算 ---------- */
+function wilson(k,n){if(!n)return[0,0];const z=1.96,p=k/n,d=1+z*z/n,m=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return[Math.max(0,m-h),Math.min(1,m+h)]}
+const inPeriod=c=>S.period==='all'||c.idDate.startsWith(S.period);
+function stats(g){
+  if(g==='com'){const C=S.com;return{found:C.found,iv:C.iv,imp:C.imp}}
+  const A=D.filter(c=>c.g===g&&inPeriod(c)),E=A.filter(c=>c.enroll),I=E.filter(c=>c.E.inDen);
+  return{found:[E.length,A.length],iv:[E.filter(c=>c.E.ivDone).length,E.length],imp:[I.filter(c=>c.E.imp).length,I.length],A};
+}
+
+/* ---------- 版面 ---------- */
+const TABS=[['overview','總覽'],['community','社區軌'],['low','低中組'],['high','高風險組'],['vhigh','非常高與極高組'],['worklist','工作清單'],['import','資料匯入'],['rules','規則與設定']];
+const GC={com:'var(--com)',low:'var(--low)',high:'var(--high)',vhigh:'var(--vhigh)'};
+const GN={com:'社區軌',low:'低中組',high:'高風險組',vhigh:'非常高與極高組'};
+const tab=()=>{const h=location.hash.slice(1);return TABS.some(t=>t[0]===h)?h:'overview'};
+const allTasks=()=>D.flatMap(c=>c.E.tasks.filter(t=>t.type.startsWith('待')||t.due-AS<=14).map(t=>({...t,c})));
+function nav(){
+  const n=allTasks().filter(t=>t.due<AS).length,cur=tab();
+  $('#nav').innerHTML=TABS.map(([k,l])=>`<a href="#${k}" class="${k===cur?'on':''}">${l}${k==='worklist'&&n?`<span class="n">${n}</span>`:''}</a>`).join('');
+}
+const mrow=(lab,[k,n],col)=>{const p=n?k/n:0;return`<div class="m"><span>${lab}</span><div class="mb"><i style="width:${p*100}%;background:${col}"></i><b style="left:80%"></b></div><span class="pc">${n?Math.round(p*100)+'%':'—'}</span></div>`};
+function kpi(lab,[k,n],def){
+  const p=n?k/n:0,[lo,hi]=wilson(k,n),need=Math.max(0,Math.ceil(.8*n-1e-9)-k);
+  return`<div class="kpi"><div class="kl">${lab}</div><div class="kv ${n&&p>=.8?'ok':''}">${n?pct(p):'—'}</div><div class="bar"><i style="width:${p*100}%"></i><b style="left:80%"></b></div><div class="kn">${k} / ${n} 人${n?` · 95% CI ${pct(lo)}–${pct(hi)}`:''}</div><div class="kd">${!n?'尚無分母':need?`距 80% 尚差 ${need} 人`:'已達 80%'}</div><p class="def">${def}</p></div>`;
+}
+
+function vOverview(){
+  const keys=['com',...HOSP],st=Object.fromEntries(keys.map(k=>[k,stats(k)]));
+  const k=keys.reduce((a,g)=>a+st[g].iv[0],0),n=keys.reduce((a,g)=>a+st[g].iv[1],0),p=n?k/n:0,[lo,hi]=wilson(k,n);
+  const hk=HOSP.reduce((a,g)=>a+st[g].iv[0],0),hn=HOSP.reduce((a,g)=>a+st[g].iv[1],0);
+  const due=allTasks(),od=due.filter(t=>t.due<AS).length;
+  return`<p class="note">示範資料：醫院軌個案為程式產生的虛構資料；社區軌數字為示範值，可於「社區軌」分頁改填或日後由健康站後台同步。</p>
+  <section class="hero">
+    <div>
+      <div class="kl">指標 3-1 三高 888 智慧健康處方介入成功率</div>
+      <div class="big">${n?pct(p):'—'}</div><div class="kn" style="font-size:18px">${k} / ${n} 人 · 95% CI ${pct(lo)}–${pct(hi)}（Wilson）</div>
+      <div class="axis"><i style="width:${p*100}%"></i>${[[60,'60%'],[70,'70%'],[80,'80%']].map(([v,t])=>`<b style="left:${v}%"></b><span style="left:${v}%">${t}</span>`).join('')}</div>
+      <p class="note" style="margin-top:30px">刻度為 116／117／118 年目標。分子＝完成健康處方派發並接受生活型態諮詢人數；分母＝社區據點三高異常（黃層以上）及醫院軌已收案個案。醫院軌合計 ${hk} / ${hn}（${hn?pct(hk/hn):'—'}）。</p>
+    </div>
+    <div class="contrib">
+      ${keys.map(g=>{const [a,b]=st[g].iv;return`<div class="crow"><span><i class="dot" style="background:${GC[g]}"></i>${GN[g]}</span><div class="t"><i style="width:${b?a/b*100:0}%;background:${GC[g]}"></i></div><span class="v">${b?pct(a/b):'—'} · ${a}/${b}</span></div>`}).join('')}
+      <p class="note">各組對 3-1 的貢獻依分母人數加權；社區軌分母最大，其介入率主導合併值。</p>
+    </div>
+  </section>
+  <h2>找得出・要介入・有改善，各組對照 80% 目標</h2>
+  <div class="grid4">${keys.map(g=>`<div class="card"><h3><a href="#${g==='com'?'community':g}"><i class="dot" style="background:${GC[g]}"></i>${GN[g]}</a></h3><div class="note">${g==='com'?'16 處社區智慧健康站':esc(G[g].plan)}</div>${mrow('找得出',st[g].found,GC[g])}${mrow('要介入',st[g].iv,GC[g])}${mrow('有改善',st[g].imp,GC[g])}</div>`).join('')}</div>
+  <p class="note">直線標記為 80%。找得出與有改善的分母定義各組不同（見各分頁與「規則與設定」），因此不跨組合併；僅 3-1（要介入）依規劃書合併計算。</p>
+  <h2>今天要處理的醫院軌個案</h2>
+  <div class="grid4">${[['待收案／待回診收案',due.filter(t=>t.type.includes('收案')).length],['待介入',due.filter(t=>t.type==='待介入').length],['追蹤逾期',od-due.filter(t=>t.due<AS&&t.type.startsWith('待')).length],['14 天內到期',due.filter(t=>t.type==='追蹤到期').length]].map(([l,v])=>`<a class="card" href="#worklist" style="text-decoration:none;color:inherit"><div class="kl">${l}</div><div class="kv">${v}</div></a>`).join('')}</div>`;
+}
+
+function vCommunity(){
+  const C=S.com,f=(id,lab,[k,n])=>`<label>${lab} 分子<input id="${id}-k" type="number" min="0" inputmode="numeric" value="${k}"></label><label>${lab} 分母<input id="${id}-n" type="number" min="0" inputmode="numeric" value="${n}"></label>`;
+  return`<h2 style="margin-top:8px">社區軌：由健康站分層追蹤後台管理</h2>
+  <p>社區軌的個案偵測、分層判讀、健康處方、轉介與複測，延用既有「社區智慧健康站・分層管理與閉環追蹤」後台（含「健康888」分頁）。本後台只彙整其 888 三項比率，與醫院軌共同計算指標 3-1。</p>
+  <p><a class="chip" href="${COMMUNITY_URL}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;border:1px solid var(--line);text-decoration:none">開啟健康站追蹤後台 ↗</a></p>
+  <div class="flow"><span>資料進入</span>→<span>分層判讀（綠黃橙紅）</span>→<span>處方＋諮詢（計入 3-1 分子）</span>→<span>複測評值（依層級排程）</span>→<span>判定（改善者降級）</span></div>
+  <div class="kpis">${kpi('找得出',C.found,'分母：名冊中已建檔的民眾；分子：觀察期內三高任一項至少量測 1 次')}${kpi('要介入（3-1）',C.iv,'分母：三高曾達黃層以上者；分子：已介入健康處方且有結構化生活型態諮詢紀錄')}${kpi('有改善',C.imp,'分母：三高曾達橙層以上者；分子：首次達橙層後，連續 2 場次低於先前最高層級')}</div>
+  <div class="card"><h3>更新社區軌數字</h3><p class="note">目前為示範值。正式上線建議由健康站後台以 API 每日推送三組分子／分母（不傳個資），此處改為唯讀。</p>
+  <div class="form">${f('cf','找得出',C.found)}${f('ci','要介入',C.iv)}${f('cm','有改善',C.imp)}</div>
+  <p><button class="pri" id="comsave" type="button">儲存</button></p></div>
+  <div class="meta" style="margin-top:16px"><div><b>複測方式</b>綠層每年；黃層 6 個月；橙層 3 個月</div><div><b>控制目標</b>血壓 &lt;130/80；空腹血糖 &lt;100；LDL-C &lt;130（綠層）</div><div><b>資料來源</b>量測儀自動上傳九項（血壓、脈搏、體溫、血氧、體重、BMI、體脂、血糖、總膽固醇）</div></div>`;
+}
+
+const FILTERS=[['all','全部'],['enroll','待收案'],['iv','待介入'],['due','追蹤到期'],['over','追蹤逾期'],['den','有改善分母'],['impN','未改善'],['closed','已結案']];
+const fmatch={all:()=>1,enroll:c=>!c.enroll,iv:c=>c.E.status==='待介入',due:c=>c.E.nextState==='即將到期',over:c=>c.E.nextState==='逾期',den:c=>c.E.inDen,impN:c=>c.E.inDen&&!c.E.imp,closed:c=>c.E.status==='已結案'};
+const stTag=c=>{const s=c.E.status,cl=s==='已結案'?'s-mut':s==='追蹤中'?'s-grn':s==='待介入'?'s-org':'s-acc';return`<span class="tag ${cl}">${s}</span>`};
+const subOf=c=>c.g==='low'?(c.risk==='mid'?'LDL 中風險':'LDL 低風險'):c.g==='high'?(c.sub+(c.stage?' · CKD '+c.stage:'')):`${c.event} · ${c.tier}${c.dm?' · DM':''}`;
+const latest=c=>{const l=c.labs.at(-1);if(!l)return'—';const T=c.E.T,o=[];for(const k in T){const v=T[k].ok(l);if(v===null)continue;const t=k==='bp'?`${l.sbp}/${l.dbp}`:k==='glu'?(l.a1c!=null?l.a1c+'%':l.fpg):l.ldl;o.push(`<span class="${v?'ok':'ng'}">${KN[k]} ${t}</span>`)}return o.join(' · ')+`<div class="note">${show(l.date)}</div>`};
+let curRows=[];
+function vGroup(g){
+  const C=G[g],st=stats(g),A=st.A,f=S.filter[g]||'all',q=S.q.trim();
+  let rows=A.filter(fmatch[f]);
+  if(q)rows=rows.filter(c=>c.name.includes(q)||c.chart.includes(q));
+  rows.sort((a,b)=>(a.E.next?.due??9e9)-(b.E.next?.due??9e9));
+  curRows=rows;
+  const app=A.filter(c=>c.enroll),appOn=app.filter(c=>c.app>0).length;
+  return`<h2 style="margin-top:8px"><i class="dot" style="background:${C.color}"></i>ASCVD ${C.name}</h2>
+  <div class="meta"><div><b>計畫源</b>${esc(C.plan)}</div><div><b>場域</b>${esc(C.site)}</div><div><b>對象</b>${esc(C.who)}</div><div><b>辨識方式</b>${esc(C.find)}</div><div><b>資料來源</b>${esc(C.src)}</div><div><b>App 自我監測</b>已收案者近 30 天有上傳 ${appOn} / ${app.length} 人</div></div>
+  <div class="kpis">${kpi('找得出',st.found,C.dFound)}${kpi('要介入（3-1）',st.iv,C.dIv)}${kpi('有改善',st.imp,C.dImp)}</div>
+  <div class="tools"><input id="q" type="search" placeholder="搜尋姓名或病歷號" value="${esc(S.q)}" aria-label="搜尋"></div>
+  <div class="chips">${FILTERS.map(([k,l])=>`<button type="button" class="chip ${k===f?'on':''}" data-f="${k}">${l}<span class="c">${A.filter(fmatch[k]).length}</span></button>`).join('')}</div>
+  <div class="scroll"><table class="stack" id="list"><thead><tr><th>病歷號</th><th>個案</th><th>分組</th><th>狀態</th><th>收案日</th><th>收案時未達標</th><th>介入</th><th>下次追蹤</th><th>最新檢驗</th><th>改善判定</th></tr></thead><tbody>
+  ${rows.map(c=>`<tr tabindex="0" data-id="${esc(c.id)}"><td class="num">${esc(c.chart)}</td><td>${esc(c.name)}<div class="note">${esc(c.sex)} · ${c.age} 歲</div></td><td>${esc(subOf(c))}</td><td>${stTag(c)}</td><td class="num">${show(c.enroll)}</td><td>${c.enroll?(c.E.unmet.length?c.E.unmet.map(k=>`<span class="tag s-red">${KN[k]}</span>`).join(''):'<span class="note">皆達標</span>'):'—'}</td><td class="ivs">${C.iv.map(([k,s,l])=>`<span class="${c.iv[k]?'d':''}" title="${l}">${s}</span>`).join('')}</td><td class="num">${c.E.next?`${show(nd(c.E.next.due))}${c.E.nextState?`<div class="${c.E.nextState==='逾期'?'ng':'s-org'}">${c.E.nextState==='逾期'?'逾期 '+(AS-c.E.next.due)+' 天':'即將到期'}</div>`:''}`:'—'}</td><td>${c.enroll?latest(c):'—'}</td><td>${c.E.inDen?(c.E.imp?'<span class="tag s-grn">改善</span>':'<span class="tag s-red">未改善</span>'):'<span class="note">未滿觀察期</span>'}</td></tr>`).join('')}
+  </tbody></table></div>${rows.length?'':'<p class="note">沒有符合條件的個案。</p>'}`;
+}
+
+function vWork(){
+  const f=S.filter.work||'all',T=allTasks().filter(t=>f==='all'||t.c.g===f).sort((a,b)=>a.due-b.due);
+  curRows=T.map(t=>t.c);
+  return`<h2 style="margin-top:8px">醫院軌工作清單</h2><p class="note">列出待收案、收案 ${IV_SLA} 天內未完成介入、已逾期或 14 天內到期的追蹤。依到期日排序。</p>
+  <div class="chips">${[['all','全部'],...HOSP.map(g=>[g,G[g].name])].map(([k,l])=>`<button type="button" class="chip ${k===f?'on':''}" data-w="${k}">${l}</button>`).join('')}</div>
+  <div class="scroll"><table class="stack" id="list"><thead><tr><th>到期</th><th>類型</th><th>族群</th><th>個案</th><th>病歷號</th><th>待辦內容</th></tr></thead><tbody>
+  ${T.map(t=>`<tr tabindex="0" data-id="${esc(t.c.id)}"><td class="num">${show(nd(t.due))}${t.due<AS?`<div class="ng">逾期 ${AS-t.due} 天</div>`:''}</td><td><span class="tag ${t.type.includes('逾期')?'s-red':t.type==='待介入'?'s-org':'s-acc'}">${t.type}</span></td><td><i class="dot" style="background:${GC[t.c.g]}"></i>${G[t.c.g].name}</td><td>${esc(t.c.name)}</td><td class="num">${esc(t.c.chart)}</td><td>${esc(t.what)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+const CASE_COLS='病歷號,姓名,性別,年齡,族群,亞型,LDL風險,事件,糖尿病,識別日,收案日,醫師諮詢日,衛教日,statin處方日,個管衛教日,結案日';
+const LAB_COLS='病歷號,日期,收縮壓,舒張壓,空腹血糖,HbA1c,LDL,TG,HDL,腰圍,eGFR,UACR';
+function vImport(){
+  return`<h2 style="margin-top:8px">資料匯入（HIS 匯出檔）</h2>
+  <p>三個計畫管理系統各自匯出後，整理為兩個 CSV：個案檔（一人一列）與檢驗檔（一次檢驗一列），以病歷號串接。匯入資料只留在這個瀏覽器分頁的記憶體，不寫入儲存空間，關閉即消失。</p>
+  <div class="grid4">
+  <div class="card"><h3>個案檔欄位</h3><textarea id="tc" readonly>${CASE_COLS}</textarea><p class="note">族群填 低中／高風險／非常高極高。亞型：DM／CKD／DKD。LDL風險：低／中。事件：急性心肌梗塞／急性缺血性中風，分級填於亞型（非常高／極高）。糖尿病：Y／N。日期格式 YYYY-MM-DD。</p><button type="button" data-copy="tc">複製欄位列</button></div>
+  <div class="card"><h3>檢驗檔欄位</h3><textarea id="tl" readonly>${LAB_COLS}</textarea><p class="note">收案日當天或之前最後一筆視為收案基準值；之後為追蹤值。非常高與極高組可採追蹤日前 30 天內結果。</p><button type="button" data-copy="tl">複製欄位列</button></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>選擇檔案</h3>
+  <div class="form"><label>個案檔 CSV<input id="fc" type="file" accept=".csv,text/csv"></label><label>檢驗檔 CSV<input id="fl" type="file" accept=".csv,text/csv"></label></div>
+  <p><button class="pri" id="doimp" type="button">檢查並匯入</button> <button id="reset" type="button">回到示範資料</button></p><div id="impmsg" class="note">${IMPORTED?'目前使用匯入資料。':'目前使用示範資料。'}</div></div>`;
+}
+
+function vRules(){
+  const tr=[['血壓','<130/80（綠層）','<130/80 [1]','<130/80 [2][5]','<130/80 [5]'],['血糖','空腹 <100 mg/dL（綠層）','空腹 <100 mg/dL 或 HbA1c <5.7% [1][2]','HbA1c <7.0% [2][6]；80 歲以上 <8.0% [6]','合併糖尿病者 HbA1c <7.0% [2]'],['血脂','LDL-C <130（綠層）','LDL-C 低風險 <130、中風險 <115 [1][3][4]','LDL-C <100 [3][4]','LDL-C 非常高 <70、極高 <55 [3][4][7][8]']];
+  return`<h2 style="margin-top:8px">控制目標（有改善判定）</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>項目</th><th>社區軌</th><th>低中組</th><th>高風險組</th><th>非常高與極高組</th></tr></thead><tbody>${tr.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <h2>複測排程（系統自動算下次追蹤日）</h2>
+  <div class="grid4">${HOSP.map(g=>`<div class="card"><h3><i class="dot" style="background:${G[g].color}"></i>${G[g].name}</h3><p style="font-size:14px;margin:0">${esc(G[g].fu)}</p></div>`).join('')}<div class="card"><h3><i class="dot" style="background:var(--com)"></i>社區軌</h3><p style="font-size:14px;margin:0">綠層每年；黃層 6 個月；橙層 3 個月。由健康站後台排程。</p></div></div>
+  <h2>本後台採用的實作假設（待計畫小組確認）</h2>
+  <ol class="todo">
+  <li>非常高與極高組複測：規劃書寫「=&gt; 3 個月?」。本後台依方案條文：首次 LDL-C 於第 6–8 週，達標者 6 個月、未達標者 3 個月內複驗。</li>
+  <li>非常高與極高組「有改善」：第一節寫「收案時未達標的三高項目達控制目標」，第四節表格只看 LDL-C。本後台依第四節，只以 LDL-C 判定；血壓與 HbA1c 僅顯示。</li>
+  <li>低中組、高風險組若收案時三高皆已達標（例如僅因腰圍、TG、HDL 收案），無「未達標項目」可改善。本後台將其排除於有改善分母，並於個案明細註明。</li>
+  <li>「最後一次檢驗」取收案後至滿 12 個月之間的最後一筆；滿 12 個月後的檢驗不回溯計入。</li>
+  <li>低中組 LDL-C 低／中風險（&lt;130／&lt;115）需有風險分級欄位，請由代謝症候群防治計畫系統一併匯出。</li>
+  <li>跨軌重複：同一人可能同時是社區據點民眾與醫院軌個案。3-1 合併時建議以身分證字號去重（醫院軌優先），需健康站後台提供去識別化的配對鍵。</li>
+  <li>「待介入」定義為收案後 ${IV_SLA} 天內未完成兩項介入；此天數為管理用，非規劃書規定。</li>
+  </ol>
+  <h2>參考文獻</h2>
+  <ol style="font-size:14px">
+  <li>衛生福利部國民健康署。成人（20 歲以上）代謝症候群之判定標準；國民健康署代謝症候群防治計畫。</li>
+  <li>American Diabetes Association Professional Practice Committee. Standards of Care in Diabetes—2026. Diabetes Care 2026;49(Suppl 1).</li>
+  <li>衛生福利部中央健康保險署。藥品給付規定 2.6.1 全民健康保險降血脂藥物給付規定表（115 年 9 月 1 日生效）。</li>
+  <li>健保署與九大醫學會。2025 台灣血脂管理臨床路徑共識。內科學誌 2024;35:426-430。</li>
+  <li>Wang TD, et al. 2022 Guidelines of the Taiwan Society of Cardiology and the Taiwan Hypertension Society for the Management of Hypertension. Acta Cardiol Sin 2022;38:225-325.</li>
+  <li>衛生福利部中央健康保險署。糖尿病及初期慢性腎臟病照護整合方案（P4P-DM/CKD/DKD），115 年 4 月 1 日生效版。</li>
+  <li>衛生福利部中央健康保險署。全民健康保險高血脂醫療給付改善方案（115 年 1 月 1 日實施）及問答輯。</li>
+  <li>Mach F, et al. 2025 Focused Update of the 2019 ESC/EAS Guidelines for the management of dyslipidaemias. Eur Heart J 2025;46:4359-4378.</li>
+  </ol>`;
+}
+
+/* ---------- 個案明細 ---------- */
+let openId=null;
+function drawer(){
+  const c=D.find(x=>x.id===openId);if(!c){$('#drawer').classList.remove('open');$('#veil').classList.remove('open');return}
+  const C=G[c.g],E=c.E,T=E.T,e=c.enroll?dn(c.enroll):null;
+  const cell=(l,k)=>{if(k==='bp'){if(l.sbp==null)return'—';const v=T.bp.ok(l);return`<span class="${v?'ok':'ng'}">${l.sbp}/${l.dbp}</span>`}const map={glu:l.a1c!=null?['a1c',l.a1c+'%']:['fpg',l.fpg],ldl:['ldl',l.ldl]};if(!T[k])return'—';const [,t]=map[k];if(t==null||t==='null%')return'—';const v=T[k].ok(l);return`<span class="${v?'ok':'ng'}">${t}</span>`};
+  $('#drawer').innerHTML=`<div class="dh"><div><div class="note"><i class="dot" style="background:${C.color}"></i>${C.name} · ${esc(subOf(c))}</div><h3 style="font-size:22px;margin:4px 0">${esc(c.name)}</h3><div class="note">病歷號 ${esc(c.chart)} · ${esc(c.sex)} · ${c.age} 歲 · 識別日 ${show(c.idDate)}</div></div><button type="button" id="close" aria-label="關閉">關閉</button></div>
+  <div class="dsec">${stTag(c)} ${c.enroll?`<span class="note">收案 ${show(c.enroll)} · App 近 30 天上傳 ${c.app} 次</span>`:''}</div>
+  ${!c.enroll?`<div class="dsec"><h4>收案</h4><p class="note">${esc(C.who)}</p><div class="form"><label>收案日<input id="en-date" type="date" value="${TODAY}"></label></div><p><button class="pri" type="button" id="enroll">收入${esc(C.plan.replace('全民健保',''))}</button></p></div>`:`
+  <div class="dsec"><h4>介入（計入 3-1）</h4>${C.iv.map(([k,,l])=>`<div class="ivrow"><span>${l}<div class="note">${c.iv[k]?'完成 '+show(c.iv[k]):'未完成'}</div></span><button type="button" data-iv="${k}">${c.iv[k]?'取消':'今日完成'}</button></div>`).join('')}</div>
+  <div class="dsec"><h4>下次追蹤</h4>${E.close?`<div class="verdict">已結案 ${show(E.close.date)}：${esc(E.close.why)}</div>`:E.next?`<div class="verdict"><b>${show(nd(E.next.due))}</b>${E.nextState?` <span class="${E.nextState==='逾期'?'ng':'s-org'}">${E.nextState}</span>`:''}<br>${esc(E.next.what)}</div>`:'—'}</div>
+  <div class="dsec"><h4>有改善判定</h4><div class="verdict">${E.inDen?(E.imp?'<b class="ok">改善</b>':'<b class="ng">未改善</b>'):`<b>未滿觀察期</b>（滿 12 個月：${show(nd(e+365))}）`}<br>${E.inDen?'':'目前狀況：'}${esc(E.why)}<br><span class="note">本組目標：${Object.values(T).map(t=>t.label).join('；')}</span></div></div>`}
+  <div class="dsec"><h4>檢驗紀錄</h4><div class="scroll"><table><thead><tr><th>日期</th><th>血壓</th><th>血糖</th><th>LDL-C</th><th></th></tr></thead><tbody>${c.labs.map(l=>`<tr><td class="num">${show(l.date)}</td><td>${cell(l,'bp')}</td><td>${cell(l,'glu')}</td><td>${cell(l,'ldl')}</td><td class="note">${e!=null&&dn(l.date)<=e&&l===E.base?'收案基準':e!=null&&dn(l.date)>e+365?'滿 12 月後':''}</td></tr>`).join('')}</tbody></table></div></div>
+  ${c.enroll?`<div class="dsec"><h4>新增檢驗</h4><div class="form"><label>日期<input id="fl-date" type="date" value="${TODAY}"></label><label>收縮壓<input id="fl-sbp" type="number" inputmode="numeric"></label><label>舒張壓<input id="fl-dbp" type="number" inputmode="numeric"></label><label>${c.g==='low'?'空腹血糖':'HbA1c %'}<input id="fl-glu" type="number" step="0.1" inputmode="decimal"></label><label>LDL-C<input id="fl-ldl" type="number" inputmode="numeric"></label></div><p><button class="pri" type="button" id="addlab">加入</button> ${c.g!=='vhigh'&&!E.close?'<button type="button" id="closecase">結案</button>':''}</p></div>`:''}`;
+  $('#drawer').classList.add('open');$('#veil').classList.add('open');
+}
+
+/* ---------- 編修與復原 ---------- */
+let undoStack=[],tt;
+function edit(id,fn,msg){
+  undoStack.push([id,structuredClone(S.ov[id]??null)]);
+  const o=S.ov[id]||(S.ov[id]={});fn(o);save();refresh();
+  $('#tmsg').textContent=msg;$('#toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>$('#toast').style.display='none',6000);
+}
+$('#undo').addEventListener('click',()=>{const u=undoStack.pop();if(!u)return;const [id,o]=u;if(o)S.ov[id]=o;else delete S.ov[id];save();refresh();$('#toast').style.display='none'});
+
+/* ---------- 匯入 ---------- */
+function csv(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}else if(ch==='"')q=true;else if(ch===','){row.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=ch}if(f||row.length){row.push(f);rows.push(row)}const h=(rows.shift()||[]).map(s=>s.trim().replace(/^\uFEFF/,''));return rows.filter(r=>r.some(x=>x.trim())).map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]??'').trim()])))}
+async function doImport(){
+  const fc=$('#fc').files[0],fl=$('#fl').files[0],msg=$('#impmsg');
+  if(!fc){msg.textContent='請先選擇個案檔。';return}
+  const GM={'低中':'low','低中組':'low','高風險':'high','高風險組':'high','非常高極高':'vhigh','非常高與極高':'vhigh','非常高與極高組':'vhigh'};
+  const err=[],out=[],idx={};
+  csv(await fc.text()).forEach((r,i)=>{
+    const g=GM[r['族群']],ln=i+2;
+    if(!g){err.push(`個案檔第 ${ln} 列：族群「${r['族群']}」無法辨識`);return}
+    if(!okDate(r['識別日'])){err.push(`個案檔第 ${ln} 列：識別日格式錯誤`);return}
+    if(r['收案日']&&!okDate(r['收案日'])){err.push(`個案檔第 ${ln} 列：收案日格式錯誤`);return}
+    const c={id:'imp-'+r['病歷號'],chart:r['病歷號'],name:r['姓名']||'—',sex:r['性別']||'',age:+r['年齡']||0,g,idDate:r['識別日'],enroll:r['收案日']||null,iv:{},labs:[],closed:null,app:0};
+    const ivm={doc:'醫師諮詢日',edu:'衛教日',statin:'statin處方日',cm:'個管衛教日'};for(const k in ivm)if(okDate(r[ivm[k]]))c.iv[k]=r[ivm[k]];
+    if(g==='low')c.risk=r['LDL風險']==='中'?'mid':'low';
+    if(g==='high'){c.sub=['DM','CKD','DKD'].includes(r['亞型'])?r['亞型']:'DM'}
+    if(g==='vhigh'){c.tier=r['亞型']==='極高'?'極高':'非常高';c.event=r['事件']||'—';c.dm=r['糖尿病']==='Y'}
+    if(okDate(r['結案日']))c.closed={date:r['結案日'],why:'匯入結案'};
+    if(idx[c.id]){err.push(`個案檔第 ${ln} 列：病歷號重複`);return}
+    idx[c.id]=c;out.push(c);
+  });
+  let nl=0;
+  if(fl){const num=v=>v===''||v==null||isNaN(+v)?null:+v;
+    csv(await fl.text()).forEach((r,i)=>{const c=idx['imp-'+r['病歷號']];if(!c){err.push(`檢驗檔第 ${i+2} 列：病歷號不在個案檔`);return}if(!okDate(r['日期'])){err.push(`檢驗檔第 ${i+2} 列：日期格式錯誤`);return}
+      c.labs.push({date:r['日期'],sbp:num(r['收縮壓']),dbp:num(r['舒張壓']),fpg:num(r['空腹血糖']),a1c:num(r['HbA1c']),ldl:num(r['LDL']),tg:num(r['TG']),hdl:num(r['HDL']),waist:num(r['腰圍']),egfr:num(r['eGFR']),uacr:num(r['UACR'])});nl++});
+    out.forEach(c=>c.labs.sort((a,b)=>a.date<b.date?-1:1));}
+  if(!out.length){msg.textContent='沒有可匯入的個案。'+err.slice(0,5).join('；');return}
+  BASE=out;IMPORTED=true;refresh();
+  $('#impmsg').textContent=`已匯入 ${out.length} 位個案、${nl} 筆檢驗。${err.length?`略過 ${err.length} 列：`+err.slice(0,8).join('；')+(err.length>8?'…':''):''}`;
+}
+
+/* ---------- 主控 ---------- */
+function render(){
+  const t=tab();nav();
+  $('#asof').textContent='資料基準日 '+show(TODAY);
+  $('#period').value=S.period;
+  $('#main').innerHTML=t==='overview'?vOverview():t==='community'?vCommunity():HOSP.includes(t)?vGroup(t):t==='worklist'?vWork():t==='import'?vImport():vRules();
+  drawer();
+}
+function refresh(){build();render()}
+addEventListener('hashchange',()=>{openId=null;render();scrollTo(0,0)});
+$('#period').addEventListener('change',e=>{S.period=e.target.value;save();render()});
+$('#veil').addEventListener('click',()=>{openId=null;drawer()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&openId){openId=null;drawer()}if(e.key==='Enter'&&e.target.matches('tr[data-id]')){openId=e.target.dataset.id;drawer()}});
+$('#main').addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos)}});
+$('#main').addEventListener('click',async e=>{
+  const b=e.target.closest('button,tr[data-id]');if(!b)return;
+  if(b.dataset.id){openId=b.dataset.id;drawer();return}
+  if(b.dataset.f){S.filter[tab()]=b.dataset.f;render();return}
+  if(b.dataset.w){S.filter.work=b.dataset.w;render();return}
+  if(b.dataset.copy){try{await navigator.clipboard.writeText($('#'+b.dataset.copy).value);b.textContent='已複製'}catch(x){$('#'+b.dataset.copy).select();b.textContent='請按 Ctrl+C 複製'}return}
+  if(b.id==='comsave'){const g=id=>Math.max(0,parseInt($('#'+id).value,10)||0);const nw={found:[g('cf-k'),g('cf-n')],iv:[g('ci-k'),g('ci-n')],imp:[g('cm-k'),g('cm-n')]};
+    if(Object.values(nw).some(([k,n])=>k>n)){$('#comsave').textContent='分子不可大於分母';return}S.com=nw;save();render();return}
+  if(b.id==='doimp'){doImport();return}
+  if(b.id==='reset'){BASE=sample();IMPORTED=false;refresh();return}
+});
+$('#drawer').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const id=openId,c=D.find(x=>x.id===id);if(!c)return;
+  if(b.id==='close'){openId=null;drawer();return}
+  if(b.id==='enroll'){const d=$('#en-date').value;if(!okDate(d)||d<c.idDate){$('#en-date').setCustomValidity('收案日需晚於識別日');$('#en-date').reportValidity();return}edit(id,o=>{o.enroll=d},`${c.name} 已收案`);return}
+  if(b.dataset.iv){const k=b.dataset.iv,done=!!c.iv[k];edit(id,o=>{o.iv=o.iv||{};o.ivx=o.ivx||{};if(done){delete o.iv[k];o.ivx[k]=1}else{o.iv[k]=TODAY;delete o.ivx[k]}},done?'已取消介入紀錄':'已記錄介入');return}
+  if(b.id==='closecase'){edit(id,o=>{o.closed={date:TODAY,why:'個管師手動結案'}},`${c.name} 已結案`);return}
+  if(b.id==='addlab'){const v=i=>{const x=$('#fl-'+i).value;return x===''?null:+x};const d=$('#fl-date').value;
+    if(!okDate(d)){$('#fl-date').reportValidity();return}
+    const l={date:d,sbp:v('sbp'),dbp:v('dbp'),ldl:v('ldl')};if(c.g==='low')l.fpg=v('glu');else l.a1c=v('glu');
+    if([l.sbp,l.dbp,l.ldl,l.fpg,l.a1c].every(x=>x==null))return;
+    edit(id,o=>{o.labs=(o.labs||[]).concat([l])},'已加入檢驗');}
+});
+addEventListener('claude:export',e=>{const t=tab();if(!(HOSP.includes(t)||t==='worklist'))return;e.detail.setRows('#list',curRows.map(c=>({病歷號:c.chart,個案:c.name,族群:G[c.g].name,分組:subOf(c),狀態:c.E.status,收案日:c.enroll||'',收案時未達標:(c.E.unmet||[]).map(k=>KN[k]).join('、'),介入:G[c.g].iv.map(([k,,l])=>l+(c.iv[k]?'：'+c.iv[k]:'：未完成')).join('；'),下次追蹤:c.E.next?nd(c.E.next.due)+' '+c.E.next.what:'',改善判定:c.E.inDen?(c.E.imp?'改善':'未改善'):'未滿觀察期',判定說明:c.E.why||''})))});
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({filter:S.filter,q:S.q,openId}));
+const start=d=>{if(d){S.filter=d.filter||S.filter;S.q=d.q||'';openId=d.openId||null}refresh()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>

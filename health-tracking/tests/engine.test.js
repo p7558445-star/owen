@@ -13,7 +13,10 @@ const lv = (readings, person = P) => E.evaluateSession(person, readings.map((r, 
 const item = (k, readings, person) => lv(readings, person).items[k];
 
 // ── 血壓（院內修訂版：綠 <140/90；黃 140–159／90–99；橙 160–179／100–109；紅 ≥180／≥110）
-t('BP green 139/89', () => assert.equal(item('bp', [{ sbp: 139, dbp: 89 }]).level, 'green'));
+t('BP green 129/79', () => assert.equal(item('bp', [{ sbp: 129, dbp: 79 }]).level, 'green'));
+t('BP yellow by SBP 130 (cut-off 130/80 since 2026/12)', () => assert.equal(item('bp', [{ sbp: 130, dbp: 70 }]).level, 'yellow'));
+t('BP yellow by DBP 80', () => assert.equal(item('bp', [{ sbp: 120, dbp: 80 }]).level, 'yellow'));
+t('BP 139/89 is yellow under the 130/80 cut-off', () => assert.equal(item('bp', [{ sbp: 139, dbp: 89 }]).reason, '收縮壓 130–159 或舒張壓 80–99'));
 t('BP yellow by SBP 140', () => assert.equal(item('bp', [{ sbp: 140, dbp: 75 }]).level, 'yellow'));
 t('BP yellow by DBP 90', () => assert.equal(item('bp', [{ sbp: 120, dbp: 90 }]).level, 'yellow'));
 t('BP yellow upper 159/99', () => assert.equal(item('bp', [{ sbp: 159, dbp: 99 }]).level, 'yellow'));
@@ -293,9 +296,9 @@ t('rx falls back and says so when the document has no category', () => {
   assert.ok(E.prescription(db.persons[0], ep).includes('院內衛教文件未涵蓋'));
 });
 
-t('BP prescription follows revised tiers, not the document 130/80 cut-off', () => {
+t('BP prescription follows the hospital tiers (green <130/80; yellow without referral)', () => {
   const mk = (sbp, dbp) => { const db = { persons: [{ id: 'p1', name: 'x', sex: 'F', birth: '1950-01-01' }], measurements: [{ id: 'a', personId: 'p1', at: '2026-01-01T01:00:00Z', sbp, dbp, glucose: 110, glucoseType: '空腹' }], episodes: [] }; const { episode: ep } = E.ingest(db, 'p1', '2026-01-01T01:00:00Z'); return E.prescription(db.persons[0], ep); };
-  assert.ok(!mk(135, 85).includes('高血壓警示'), '135/85 is green: no BP section');
+  assert.ok(!mk(125, 75).includes('高血壓警示'), '125/75 is green: no BP section');
   const y = mk(145, 85); assert.ok(y.includes('【高血壓警示】') && !y.includes('心臟內科接受進一步評估'), 'yellow: no referral line');
   const o = mk(165, 85); assert.ok(o.includes('心臟內科接受進一步評估'), 'orange: referral line');
 });
@@ -305,7 +308,7 @@ t('regradeOpen applies new rules to open episodes and logs it', () => {
   const { episode: ep } = add2(db, D(1), { sbp: 165, dbp: 80 });
   ep.level = 'red'; ep.initialLevel = 'red'; // 模擬舊規則留下的層級
   const db2 = db0(); const { episode: e2 } = add2(db2, D(1), { sbp: 143, dbp: 70 }); e2.level = 'orange';
-  const db3 = db0(); const { episode: e3 } = add2(db3, D(1), { sbp: 135, dbp: 70, glucose: 110, glucoseType: '空腹' }); e3.items = [{ key: 'bp', level: 'orange' }]; e3.level = 'orange';
+  const db3 = db0(); const { episode: e3 } = add2(db3, D(1), { sbp: 125, dbp: 70, glucose: 110, glucoseType: '空腹' }); e3.items = [{ key: 'bp', level: 'orange' }]; e3.level = 'orange';
   let ch = E.regradeOpen(db, D(2));
   assert.equal(ep.level, 'orange'); assert.ok(ep.log.some((l) => l.text.includes('規則更新'))); assert.equal(ch.length, 1);
   E.regradeOpen(db2, D(2)); assert.equal(e2.level, 'yellow', '143/70 is yellow under revised tiers');
@@ -343,8 +346,8 @@ t('7-day average: second reading within 7 days decides by the mean', () => {
   const r2 = add(db2, D(3), { sbp: 128, dbp: 78 });
   assert.equal(r2.ev.items.bp.level, 'yellow', 'mean 146.5/81.5 is yellow'); assert.equal(r2.episode.level, 'yellow');
   const db3 = db0();
-  add(db3, D(1), { sbp: 145, dbp: 80 });
-  const r3 = add(db3, D(2), { sbp: 128, dbp: 76 });
+  add(db3, D(1), { sbp: 135, dbp: 78 });
+  const r3 = add(db3, D(2), { sbp: 118, dbp: 70 });
   assert.equal(r3.ev.overall, 'green'); assert.equal(db3.episodes.length, 0);
 });
 t('7-day average: readings 7+ days apart are not averaged', () => {

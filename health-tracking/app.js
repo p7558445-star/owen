@@ -388,7 +388,7 @@
     const first = ss.filter((s) => basis.includes(s.id));
     const pts = first.concat(ss.filter((s) => a.rows.some((r) => r.at === s.at))).map((s) => ({ at: s.at, v: E.sessionValue(k, s.readings) })).filter((x) => x.v);
     if (pts.length < 2) return '';
-    const th = { bp: [140, 160, 180], pulse: [50, 100, 120], spo2: [90, 94] }[k];
+    const th = { bp: [130, 160, 180], pulse: [50, 100, 120], spo2: [90, 94] }[k];
     const data = pts.flatMap((x) => x.v);
     const near = th.filter((t) => t >= Math.min(...data) - 10 && t <= Math.max(...data) + 10);
     const shown = near.length ? near : [th.reduce((m, t) => (Math.abs(t - data[0]) < Math.abs(m - data[0]) ? t : m), th[0])];
@@ -468,7 +468,7 @@
         </div>
         <div class="card"><h2>趨勢</h2><p class="small muted" style="margin-top:-6px">點的顏色為該次量測的層級；虛線為分層閾值。滑過可看數值。</p>
           <div class="grid g2">
-            <div><h3>血壓（mmHg）</h3><div class="legend"><span>— 實線 收縮壓</span><span>- - 虛線 舒張壓</span></div>${lineChart({ series: [series('bp', 'sbp', '收縮壓'), series('bp', 'dbp', '舒張壓', { dash: true })], refs: [{ v: 160, label: '160', level: 'orange' }, { v: 140, label: '140', level: 'yellow' }, { v: 90, label: '90', level: 'yellow' }] })}</div>
+            <div><h3>血壓（mmHg）</h3><div class="legend"><span>— 實線 收縮壓</span><span>- - 虛線 舒張壓</span></div>${lineChart({ series: [series('bp', 'sbp', '收縮壓'), series('bp', 'dbp', '舒張壓', { dash: true })], refs: [{ v: 160, label: '160', level: 'orange' }, { v: 130, label: '130', level: 'yellow' }, { v: 80, label: '80', level: 'yellow' }] })}</div>
             <div><h3>血糖（mg/dL）</h3>${lineChart({ series: [series('glucose', 'glucose', '血糖')], refs: [{ v: 126, label: '空腹126', level: 'orange' }, { v: 200, label: '飯後200', level: 'orange' }] })}</div>
             <div><h3>血氧（%）</h3>${lineChart({ series: [series('spo2', 'spo2', '血氧')], refs: [{ v: 95, label: '95', level: 'yellow' }, { v: 90, label: '90', level: 'red' }], yMax: 100 })}</div>
             <div><h3>脈搏（次/分）</h3>${lineChart({ series: [series('pulse', 'pulse', '脈搏')], refs: [{ v: 100, label: '100', level: 'orange' }, { v: 60, label: '60', level: 'yellow' }] })}</div>
@@ -951,7 +951,7 @@
   function rulesView() {
     const s = sla(), t8 = t888();
     const T = [
-      ['血壓（mmHg，院內修訂版）', '收縮壓 <140 且舒張壓 <90', '收縮壓 140–159 或舒張壓 90–99', '收縮壓 160–179 或舒張壓 100–109', '收縮壓 ≥180 或舒張壓 ≥110（休息 5 分鐘後重測；有症狀撥 119；無症狀仍須當日就醫）'],
+      ['血壓（mmHg，院內修訂版）', '收縮壓 <130 且舒張壓 <80', '收縮壓 130–159 或舒張壓 80–99', '收縮壓 160–179 或舒張壓 100–109', '收縮壓 ≥180 或舒張壓 ≥110（休息 5 分鐘後重測；有症狀撥 119；無症狀仍須當日就醫）'],
       ['脈搏與心律（次/分）', '60–100', '50–59（無症狀）', '<50 或 >100（休息 5–10 分鐘後重測仍異常）；設備心律旗標 ARR／疑似房顫', '<40 或 >120 持續；或合併胸痛、暈厥、呼吸困難'],
       ['血氧（%）', '95–100', '91–94', '91–94 且重測 2 次仍低；或低於慢性肺病者個人基線', '≤90（重測仍低）；或合併呼吸困難、嘴唇發紺'],
       ['體溫（℃）', '36.0–37.0', '35.0–35.9 或 37.1–37.9', '≥38 且 <39；<35（保暖 30 分鐘後重測仍 <35）', '≥39；或發燒／低體溫合併意識改變、呼吸困難、抽搐'],
